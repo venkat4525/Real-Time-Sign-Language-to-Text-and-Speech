@@ -1,0 +1,58 @@
+# ============================================================
+# Sign Language Recognition – Requirements
+# ============================================================
+# Core ML / DL
+tensorflow>=2.13,<2.17
+# torch>=2.1          # uncomment if using PyTorch backend
+# torchvision>=0.16
+
+# MediaPipe for landmark extraction
+mediapipe>=0.10.9
+
+# Pretrained CNN backbones & image utilities
+opencv-python-headless>=4.8
+Pillow>=10.0
+
+# Data handling & scientific computing
+numpy>=1.24,<2.0
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.3
+h5py>=3.9
+
+# YAML config loading
+PyYAML>=6.0
+
+# Data augmentation (image)
+albumentations>=1.3
+
+# NLP – gloss-to-sentence
+transformers>=4.35
+sentencepiece>=0.1.99
+
+# Text-to-Speech
+pyttsx3>=2.90
+gTTS>=2.3
+
+# Web backend
+fastapi>=0.104
+uvicorn[standard]>=0.24
+websockets>=12.0
+python-multipart>=0.0.6
+
+# Optimised inference
+onnxruntime>=1.16
+# tflite-runtime>=2.14   # alternative to full TF for edge
+
+# Experiment tracking (optional)
+tensorboard>=2.14
+# wandb>=0.16
+
+# Testing
+pytest>=7.4
+pytest-asyncio>=0.21
+
+# Utilities
+tqdm>=4.66
+matplotlib>=3.8
+seaborn>=0.13

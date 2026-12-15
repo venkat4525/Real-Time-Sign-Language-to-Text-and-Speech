@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.so
+
+# Virtual environments
+venv/
+.env/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data & models (large files)
+data/raw/
+data/processed/
+data/augmented/
+models/checkpoints/
+models/exported/
+*.h5
+*.onnx
+*.tflite
+*.pkl
+*.npy
+
+# Logs
+logs/
+*.log
+wandb/
+
+# Node / React
+frontend/node_modules/
+frontend/build/
+frontend/.env
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,122 @@
+# ============================================================
+#  Sign Language Recognition – Master Configuration
+# ============================================================
+
+project:
+  name: "sign-language-recognition"
+  seed: 42
+  device: "cpu"                       # cpu | gpu
+  log_dir: "logs/"
+
+# ---- Data --------------------------------------------------
+data:
+  dataset: "INCLUDE"                  # INCLUDE | WLASL | ISL
+  include_subset: "INCLUDE50"         # INCLUDE50 (50 classes) | INCLUDE (all 263 classes)
+  raw_dir: "data/raw/INCLUDE/"
+  processed_dir: "data/processed/"
+  landmarks_dir: "data/processed/landmarks/"
+  crops_dir: "data/processed/crops/"
+  splits_dir: "data/processed/splits/"
+  augmented_dir: "data/augmented/"
+
+  window_size: 30                     # frames per clip (~1 s @30 fps)
+  fps: 30
+  num_classes: 50                     # 50 for INCLUDE-50, 263 for full INCLUDE
+  img_size: 224                       # crop resize for Stream B
+
+  # Signer-independent split ratios
+  split:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+
+# ---- Landmark Extraction (Stream A) -----------------------
+landmarks:
+  num_pose: 33
+  num_hand: 21                        # per hand
+  total_features: 258                 # (33 + 21 + 21) * 3 + velocity → computed at runtime
+  use_velocity: true
+  normalize: true                     # shoulder-center + shoulder-width normalization
+
+# ---- Augmentation ------------------------------------------
+augmentation:
+  enabled: true
+  scale_range: [0.85, 1.15]
+  rotation_range: [-15, 15]           # degrees
+  brightness_range: [0.8, 1.2]
+  speed_jitter_range: [0.8, 1.2]
+  horizontal_flip: true               # with L/R hand coordinate swap
+
+# ---- Stream A: Skeletal Motion Model ----------------------
+stream_a:
+  rnn_type: "BiLSTM"                  # BiLSTM | GRU
+  hidden_units: 128
+  num_layers: 2
+  dropout: 0.25
+  dense_units: [256, 128]
+  activation: "relu"
+
+# ---- Stream B: Spatial Appearance Model -------------------
+stream_b:
+  cnn_backbone: "MobileNetV2"         # MobileNetV2 | EfficientNetB0
+  cnn_weights: "imagenet"
+  freeze_backbone: true               # freeze CNN weights initially
+  fine_tune_at: 100                   # unfreeze layers >= this index (0 = all)
+  lstm_units: 256
+  dropout: 0.3
+  dense_units: [256]
+
+# ---- Fusion -----------------------------------------------
+fusion:
+  strategy: "cross_attention"         # late | concat | cross_attention
+  late_fusion_weights: [0.5, 0.5]     # Stream A, Stream B (for late fusion)
+  cross_attention_heads: 4
+  cross_attention_dim: 128
+
+# ---- Training ---------------------------------------------
+training:
+  batch_size: 16
+  epochs: 80
+  optimizer: "adam"
+  learning_rate: 0.001
+  lr_scheduler: "cosine"              # cosine | step | plateau
+  weight_decay: 0.0001
+  early_stopping_patience: 15
+  label_smoothing: 0.05
+  mixed_precision: false              # set true if GPU supports fp16
+
+# ---- Post-Processing & NLP --------------------------------
+postprocessing:
+  buffer_size: 6                      # majority-vote window
+  confidence_threshold: 0.65
+  idle_class_index: 0                 # class index for "idle / no-sign"
+  dedup_window: 4                     # suppress repeated consecutive glosses
+
+nlp:
+  method: "rule_based"                # rule_based | t5
+  t5_model: "t5-small"
+  max_sentence_length: 64
+
+# ---- TTS --------------------------------------------------
+tts:
+  engine: "pyttsx3"                   # pyttsx3 | gtts
+  pyttsx3_rate: 150
+  gtts_lang: "en"                     # en | ta | hi
+
+# ---- Web Application (API + Frontend) ---------------------
+server:
+  host: "0.0.0.0"
+  port: 8000
+  ws_endpoint: "/ws/predict"
+  rest_endpoint: "/api/predict"
+  cors_origins: ["http://localhost:3000"]
+
+frontend:
+  dev_port: 3000
+
+# ---- Inference Optimization --------------------------------
+inference:
+  runtime: "tflite"                   # tflite | onnx | keras | native
+  target_fps: 20
+  max_latency_ms: 300
+  num_threads: 4
